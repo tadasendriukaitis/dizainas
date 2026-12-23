@@ -1,0 +1,186 @@
+/* Motion Kit: UI and scroll animation, no dependencies. MIT.
+   Pair with motion.js. Recipe list and markup: README.md in this folder.
+   Nothing is hidden unless <html class="mk-on"> is set, so a failed script never leaves a blank page. */
+
+:root {
+  --mk-out: cubic-bezier(.23, 1, .32, 1);
+  --mk-in-out: cubic-bezier(.77, 0, .175, 1);
+  --mk-drawer: cubic-bezier(.32, .72, 0, 1);
+  --mk-press: 140ms;
+  --mk-fast: 160ms;
+  --mk-base: 220ms;
+  --mk-sheet: 420ms;
+  --mk-reveal: 560ms;
+  --mk-distance: 24px;
+  --mk-surface: Canvas;
+  --mk-ink: CanvasText;
+  --mk-accent: AccentColor;
+  --mk-radius: 14px;
+}
+
+/* ---------- Scroll: entrances ---------- */
+
+.mk-on [data-mk-reveal]:not(.is-in) { opacity: 0; transform: translate3d(0, var(--mk-distance), 0); }
+.mk-on [data-mk-reveal="left"]:not(.is-in) { transform: translate3d(calc(var(--mk-distance) * -1), 0, 0); }
+.mk-on [data-mk-reveal="right"]:not(.is-in) { transform: translate3d(var(--mk-distance), 0, 0); }
+.mk-on [data-mk-reveal="scale"]:not(.is-in) { transform: scale(.95); }
+.mk-on [data-mk-reveal="fade"]:not(.is-in) { transform: none; }
+.mk-on [data-mk-reveal="clip"]:not(.is-in) { opacity: 1; transform: none; clip-path: inset(0 0 100% 0); }
+.mk-on [data-mk-reveal] {
+  transition: opacity var(--mk-reveal) var(--mk-out) var(--mk-delay, 0ms),
+    transform var(--mk-reveal) var(--mk-out) var(--mk-delay, 0ms),
+    clip-path 800ms var(--mk-in-out) var(--mk-delay, 0ms);
+}
+
+/* Words rising out of a mask. The padding keeps descenders from being cut. */
+.mk-w { display: inline-block; overflow: clip; vertical-align: top; padding-block: .12em; margin-block: -.12em; }
+.mk-w > span { display: inline-block; }
+.mk-on [data-mk-split]:not(.is-in) .mk-w > span { transform: translateY(115%); }
+.mk-on [data-mk-split] .mk-w > span { transition: transform 700ms var(--mk-out) calc(var(--mk-delay, 0ms) + var(--i) * 45ms); }
+
+/* ---------- Scroll: linked effects. motion.js writes --p (0 to 1) on [data-mk-scroll].
+   Effects move a CHILD, never the measured element, so measuring stays correct. ---------- */
+
+.mk-parallax { overflow: clip; }
+.mk-parallax > * { transform: translate3d(0, calc((var(--p, .5) - .5) * var(--mk-depth, 120px)), 0); }
+
+.mk-drift { overflow-x: clip; }
+.mk-drift > * { width: max-content; transform: translate3d(calc(var(--p, 0) * var(--mk-travel, -30vw)), 0, 0); }
+
+.mk-zoom > * { clip-path: inset(calc((1 - var(--p, 1)) * 18%) calc((1 - var(--p, 1)) * 24%) round calc((1 - var(--p, 1)) * 36px)); }
+
+.mk-draw path, .mk-draw line, .mk-draw circle { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
+
+.mk-bar { position: fixed; inset: 0 0 auto; height: 3px; background: var(--mk-accent); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; z-index: 60; pointer-events: none; }
+
+/* Pinned stage: a tall runway with one sticky screen inside. */
+.mk-runway { height: calc(100svh * var(--mk-screens, 3)); }
+.mk-stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.mk-on [data-mk-step] { transition: opacity 300ms var(--mk-out), transform 300ms var(--mk-out); }
+.mk-on [data-mk-step]:not(.is-active) { opacity: 0; transform: translateY(16px); visibility: hidden; transition: opacity 180ms ease, transform 180ms ease, visibility 0s 180ms; }
+
+/* Horizontal section: pinned with a mouse, an ordinary swipe rail on touch. */
+.mk-h-stage { overflow-x: auto; scroll-padding-inline: var(--mk-gutter, 20px); scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+.mk-h-track { display: flex; width: max-content; }
+.mk-h-track > * { scroll-snap-align: start; flex: none; }
+.is-pinned > .mk-h-stage { position: sticky; top: 0; height: 100svh; overflow: clip; display: flex; align-items: center; scroll-snap-type: none; }
+
+/* Stacking cards */
+[data-mk-stack] > * { position: sticky; top: calc(var(--mk-stack-top, 12vh) + var(--i, 0) * 14px); }
+[data-mk-stack] > * > * { transform: scale(calc(1 - var(--cover, 0) * .06)); transform-origin: 50% 0; }
+
+/* Header that leaves on the way down and returns on the way up */
+[data-mk-header] { transition: transform 260ms var(--mk-out); }
+[data-mk-header].is-away { transform: translateY(-101%); }
+
+/* Snap rail */
+.mk-rail { display: flex; gap: var(--mk-gap, 16px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.mk-rail::-webkit-scrollbar { display: none; }
+.mk-rail > * { flex: none; scroll-snap-align: start; }
+
+/* ---------- UI: feedback ---------- */
+
+.mk-press { transition: transform var(--mk-press) ease-out; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.mk-press:active:not(:disabled) { transform: scale(.97); }
+
+.mk-busy { position: relative; }
+.mk-busy > .mk-label { display: inline-block; transition: opacity var(--mk-fast) ease, transform var(--mk-fast) var(--mk-out); }
+.mk-busy[data-state] > .mk-label { opacity: 0; transform: translateY(-6px); }
+.mk-busy > .mk-status { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.mk-status svg { grid-area: 1 / 1; width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.8); transition: opacity var(--mk-fast) ease, transform var(--mk-base) var(--mk-out); }
+.mk-busy[data-state="loading"] .mk-spin, .mk-busy[data-state="done"] .mk-check, .mk-busy[data-state="error"] .mk-cross { opacity: 1; transform: none; }
+.mk-busy[data-state="loading"] .mk-spin circle { transform-origin: 50% 50%; animation: mk-spin 700ms linear infinite; }
+.mk-check path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 260ms var(--mk-out) 60ms; }
+.mk-busy[data-state="done"] .mk-check path { stroke-dashoffset: 0; }
+@keyframes mk-spin { to { transform: rotate(1turn); } }
+
+.mk-hold { position: relative; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.mk-hold > .mk-fill { position: absolute; inset: 0; border-radius: inherit; display: grid; place-items: center; clip-path: inset(0 100% 0 0); transition: clip-path 200ms var(--mk-out); pointer-events: none; }
+.mk-hold.is-holding > .mk-fill { clip-path: inset(0); transition: clip-path var(--mk-hold, 1200ms) linear; }
+
+.mk-swap { display: inline-grid; place-items: center; }
+.mk-swap > * { grid-area: 1 / 1; transition: opacity var(--mk-fast) ease, transform var(--mk-base) var(--mk-out); }
+.mk-swap:not([data-on]) > :last-child, .mk-swap[data-on] > :first-child { opacity: 0; transform: scale(.6); }
+
+.mk-skeleton { display: grid; }
+.mk-skeleton > * { grid-area: 1 / 1; transition: opacity var(--mk-base) ease; }
+.mk-skeleton[data-loading] > :last-child, .mk-skeleton:not([data-loading]) > :first-child { opacity: 0; visibility: hidden; }
+
+/* ---------- UI: overlays ---------- */
+
+html:has(.mk-dialog[open], .mk-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
+.mk-dialog, .mk-sheet { border: 0; background: var(--mk-surface); color: var(--mk-ink); }
+.mk-dialog::backdrop, .mk-sheet::backdrop { background: rgb(0 0 0 / .55); opacity: 0; transition: opacity var(--mk-base) ease, display var(--mk-base) allow-discrete, overlay var(--mk-base) allow-discrete; }
+.mk-dialog[open]::backdrop, .mk-sheet[open]::backdrop { opacity: 1; }
+
+.mk-dialog { border-radius: var(--mk-radius); opacity: 0; transform: scale(.96); transition: opacity var(--mk-fast) ease, transform var(--mk-fast) var(--mk-out), display var(--mk-fast) allow-discrete, overlay var(--mk-fast) allow-discrete; }
+.mk-dialog[open] { opacity: 1; transform: none; transition-duration: var(--mk-base); }
+
+.mk-sheet { position: fixed; inset: auto 0 0; width: min(100%, 560px); max-width: none; max-height: 86dvh; margin: 0 auto; border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom); overscroll-behavior: contain; transform: translate3d(0, 100%, 0); transition: transform 300ms var(--mk-drawer), display 300ms allow-discrete, overlay 300ms allow-discrete; }
+.mk-sheet[open] { transform: translate3d(0, var(--drag, 0px), 0); transition-duration: var(--mk-sheet); }
+.mk-sheet.is-dragging { transition: none; }
+.mk-handle { touch-action: none; cursor: grab; padding: 12px 0; display: grid; place-items: center; }
+.mk-handle::before { content: ""; width: 40px; height: 5px; border-radius: 9px; background: currentColor; opacity: .35; }
+
+@starting-style {
+  .mk-dialog[open] { opacity: 0; transform: scale(.96); }
+  .mk-sheet[open] { transform: translate3d(0, 100%, 0); }
+  .mk-dialog[open]::backdrop, .mk-sheet[open]::backdrop { opacity: 0; }
+}
+
+[data-mk-menu] { position: relative; display: inline-block; }
+.mk-menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 40; min-width: 190px; transform-origin: 0 0; opacity: 0; visibility: hidden; transform: scale(.95); transition: opacity 120ms ease, transform 120ms ease, visibility 0s 120ms; background: var(--mk-surface); color: var(--mk-ink); border-radius: var(--mk-radius); }
+.mk-menu[data-align="right"] { left: auto; right: 0; transform-origin: 100% 0; }
+.mk-menu[data-open] { opacity: 1; visibility: visible; transform: none; transition: opacity var(--mk-fast) var(--mk-out), transform var(--mk-fast) var(--mk-out); }
+.mk-menu[data-instant] { transition: none; }
+
+.mk-tip { position: fixed; top: 0; left: 0; z-index: 90; width: max-content; max-width: min(260px, 90vw); pointer-events: none; opacity: 0; scale: .96; transition: opacity 120ms ease, scale 120ms var(--mk-out); background: var(--mk-ink); color: var(--mk-surface); padding: 6px 10px; border-radius: 8px; font-size: 13px; line-height: 1.35; }
+.mk-tip[data-open] { opacity: 1; scale: 1; }
+.mk-tip[data-instant] { transition: none; }
+
+.mk-toasts { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 80; display: grid; gap: 10px; width: min(360px, calc(100vw - 32px)); margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.mk-toast { pointer-events: auto; display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 13px 16px; border-radius: var(--mk-radius); background: var(--mk-ink); color: var(--mk-surface); touch-action: pan-y; transform: translate3d(var(--x, 0px), 0, 0); transition: transform 320ms var(--mk-out), opacity 240ms ease; }
+.mk-toast.is-dragging { transition: none; }
+.mk-toast[data-out] { opacity: 0; transform: translate3d(var(--x, 0px), 14px, 0); transition-duration: 180ms; }
+.mk-toast[data-out="swipe"] { transform: translate3d(calc(var(--x, 0px) * 3), 0, 0); }
+.mk-toast button { font: inherit; font-weight: 700; color: inherit; background: none; border: 0; padding: 8px; margin: -8px; cursor: pointer; }
+@starting-style { .mk-toast { opacity: 0; transform: translate3d(0, 24px, 0); } }
+
+/* ---------- UI: structure ---------- */
+
+.mk-tabs { position: relative; display: inline-flex; isolation: isolate; }
+.mk-tabs > .mk-pill { position: absolute; z-index: -1; top: 0; left: 0; height: 100%; width: var(--w, 0); transform: translate3d(var(--x, 0px), 0, 0); transition: transform var(--mk-base) var(--mk-out), width var(--mk-base) var(--mk-out); }
+.mk-tabs > .mk-pill:not(.is-ready) { transition: none; }
+
+.mk-acc-panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 260ms var(--mk-out), visibility 0s 260ms; }
+.mk-acc-panel > * { overflow: hidden; min-height: 0; }
+[aria-expanded="true"] + .mk-acc-panel, .mk-acc-panel.is-open { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 260ms var(--mk-out); }
+
+@media (hover: hover) and (pointer: fine) {
+  [data-mk-tilt] { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 180ms ease-out; }
+  .mk-lift { transition: transform var(--mk-base) var(--mk-out); }
+  .mk-lift:hover { transform: translateY(-4px); }
+}
+
+/* ---------- Reduced motion: keep the meaning, drop the travel ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-on [data-mk-reveal]:not(.is-in) { transform: none; clip-path: none; }
+  .mk-on [data-mk-reveal] { transition: opacity 200ms ease; }
+  .mk-on [data-mk-split] .mk-w > span { transform: none !important; transition: none; }
+  .mk-parallax > *, .mk-drift > *, [data-mk-stack] > * > *, [data-mk-tilt], .mk-lift:hover { transform: none; }
+  .mk-zoom > * { clip-path: none; }
+  .mk-draw path, .mk-draw line, .mk-draw circle { stroke-dashoffset: 0; }
+  .mk-dialog, .mk-menu, .mk-press:active:not(:disabled), .mk-swap > *, .mk-on [data-mk-step] { transform: none !important; }
+  .mk-sheet { opacity: 0; transform: translate3d(0, var(--drag, 0px), 0); transition: opacity 160ms ease, display 160ms allow-discrete, overlay 160ms allow-discrete; }
+  .mk-sheet[open] { opacity: 1; transition-duration: 160ms; }
+  .mk-toast, .mk-toast[data-out] { transform: translate3d(var(--x, 0px), 0, 0); }
+  .mk-acc-panel, .mk-tabs > .mk-pill, [data-mk-header] { transition: none !important; }
+  @starting-style { .mk-sheet[open] { opacity: 0; transform: none; } }
+}
+
+@media print {
+  .mk-on [data-mk-reveal], .mk-on [data-mk-split] .mk-w > span, .mk-on [data-mk-step] { opacity: 1 !important; transform: none !important; clip-path: none !important; visibility: visible !important; }
+  .mk-runway, [data-mk-horizontal] { height: auto !important; }
+  .mk-stage { position: static; height: auto; }
+}

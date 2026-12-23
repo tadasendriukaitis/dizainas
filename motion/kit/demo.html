@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Motion Kit: every recipe, live</title>
+<meta name="description" content="UI and scroll animations you can copy, running on one small script.">
+<meta name="theme-color" content="#101a16">
+<script>
+  /* Hide-before-reveal only while the script is really coming. */
+  document.documentElement.classList.add('mk-on');
+  setTimeout(function () { if (!('mkReady' in document.documentElement.dataset)) document.documentElement.classList.remove('mk-on'); }, 3000);
+</script>
+<link rel="stylesheet" href="motion.css">
+<script src="motion.js" defer></script>
+<style>
+  :root {
+    --night: #101a16; --moss: #1c2c25; --line: #35483f; --chalk: #eef3ea; --fog: #a9b9af;
+    --rope: #ff6b3d; --sun: #ffc93c; --sky: #8ecbff; --leaf: #7fe0a3;
+    --mk-surface: #22342c; --mk-ink: var(--chalk); --mk-accent: var(--rope);
+    --page: var(--night); --gut: clamp(20px, 5vw, 72px);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--night); -webkit-text-size-adjust: 100%; }
+  html[data-mk-tone="moss"] { --page: #16302a; }
+  html[data-mk-tone="plum"] { --page: #2a1b2c; }
+  body { margin: 0; background: var(--page); color: var(--chalk); font: 400 17px/1.55 "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; transition: background-color 500ms ease; }
+  h1, h2, h3 { font-family: "Avenir Next Condensed", "Bahnschrift", "Roboto Condensed", "Arial Narrow", sans-serif; font-weight: 700; line-height: .98; letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(54px, 10.5vw, 158px); max-width: 9.5em; }
+  h2 { font-size: clamp(38px, 5.4vw, 78px); max-width: 13em; }
+  h3 { font-size: 25px; line-height: 1.1; }
+  p { margin: 0; max-width: 58ch; }
+  code { font: 500 14px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--sun); }
+  .soft { color: var(--fog); }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+  section { padding: clamp(80px, 12vw, 160px) var(--gut); }
+  .btn { font: inherit; font-weight: 650; min-height: 48px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--rope); color: #1c0d06; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .btn.quiet { background: #2b4036; color: var(--chalk); }
+  .btn:disabled { opacity: .4; cursor: default; }
+
+  header.top { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px var(--gut); background: var(--page); transition: transform 260ms var(--mk-out), background-color 500ms ease; }
+  header.top strong { font: 700 21px/1 "Avenir Next Condensed", "Bahnschrift", "Arial Narrow", sans-serif; }
+  header.top nav { display: flex; gap: 6px; }
+  header.top nav a { text-decoration: none; padding: 10px 12px; border-radius: 9px; }
+
+  .hero { min-height: 100svh; display: grid; align-content: end; gap: 28px; padding-top: 120px; padding-bottom: 7vh; position: relative; overflow: clip; isolation: isolate; }
+  .hero .row { display: flex; flex-wrap: wrap; gap: 14px; }
+  .hero svg { position: absolute; right: -17vw; top: 4vh; width: min(62vw, 940px); height: auto; z-index: -1; }
+
+  .manifesto { font: 600 clamp(27px, 3.9vw, 56px)/1.18 "Avenir Next", "Segoe UI", system-ui, sans-serif; max-width: 21em; letter-spacing: -.015em; }
+
+  .climb { padding: 0; --mk-screens: 4; }
+  .climb .mk-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 4vw; padding: 72px var(--gut) 24px; }
+  .climb .words { display: grid; }
+  .climb .words > * { grid-area: 1 / 1; display: grid; gap: 16px; }
+  .climb canvas { width: 100%; height: 78svh; display: block; }
+
+  .rail-sec { padding: 0; --mk-gutter: var(--gut); }
+  .rail-sec .mk-h-track { gap: 24px; padding-inline: var(--gut); }
+  .slab { width: min(78vw, 480px); height: min(66svh, 560px); border-radius: 26px; padding: 30px; display: flex; flex-direction: column; justify-content: space-between; color: #0f1a15; }
+  .slab p { max-width: 30ch; font-weight: 500; }
+  .slab.lead { background: none; color: inherit; padding-left: 0; justify-content: center; gap: 20px; width: min(84vw, 560px); }
+
+  .stack { display: grid; gap: 28px; margin-top: 56px; }
+  .stack article { min-height: 62svh; border-radius: 28px; padding: clamp(24px, 4vw, 54px); color: #0f1a15; display: grid; grid-template-columns: 1.1fr .9fr; gap: 30px; align-items: end; }
+  .stack article p { font-weight: 500; }
+
+  .band { padding: 40px 0; }
+  .band .mk-drift > * { font: 700 clamp(54px, 9vw, 140px)/1.1 "Avenir Next Condensed", "Bahnschrift", "Arial Narrow", sans-serif; white-space: nowrap; }
+  .band .mk-drift:nth-child(2) { --mk-travel: 26vw; color: var(--rope); margin-left: -30vw; }
+
+  .wall { height: 88svh; border-radius: 28px; }
+  .wall > div { height: calc(100% + 160px); margin-top: -80px; background:
+    radial-gradient(circle at 22% 30%, var(--rope) 0 7%, transparent 7.2%), radial-gradient(circle at 68% 22%, var(--sun) 0 4.5%, transparent 4.7%),
+    radial-gradient(circle at 48% 56%, var(--sky) 0 9%, transparent 9.2%), radial-gradient(circle at 82% 66%, var(--leaf) 0 6%, transparent 6.2%),
+    radial-gradient(circle at 18% 78%, var(--sun) 0 5%, transparent 5.2%), #2c4539; }
+
+  .bench { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; margin-top: 56px; }
+  .tile { grid-column: span 4; background: var(--moss); border-radius: 20px; padding: 24px; min-height: 250px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; align-items: flex-start; }
+  .tile.wide { grid-column: span 6; }
+  .tile.hot { background: var(--sun); color: #201800; } .tile.hot .soft { color: #4a3a00; } .tile.hot code { color: #6b2300; }
+  .tile .say { display: grid; gap: 6px; }
+  .mk-menu { padding: 6px; background: #2f473c; box-shadow: 0 16px 40px rgb(0 0 0 / .4); }
+  .mk-menu button { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 11px 12px; border-radius: 9px; cursor: pointer; }
+  .mk-menu button:hover, .mk-menu button:focus-visible { background: #40594d; }
+  .mk-tabs { background: #101a16; border-radius: 13px; padding: 0; }
+  .mk-tabs button { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 12px 17px; cursor: pointer; }
+  .mk-pill { background: #3d594c; border-radius: 13px; }
+  .acc { width: 100%; }
+  .acc button { width: 100%; font: inherit; font-weight: 650; text-align: left; color: inherit; background: none; border: 0; border-top: 1px solid var(--line); padding: 14px 0; cursor: pointer; display: flex; justify-content: space-between; }
+  .acc button svg { width: 20px; transition: transform 260ms var(--mk-out); fill: none; stroke: currentColor; stroke-width: 2; }
+  .acc button[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .acc p { padding-bottom: 14px; }
+  .list { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 8px; }
+  .list li { display: flex; justify-content: space-between; align-items: center; background: #2b4036; border-radius: 11px; padding: 4px 6px 4px 14px; }
+  .list button { font: inherit; color: inherit; background: none; border: 0; min-width: 44px; min-height: 44px; cursor: pointer; border-radius: 9px; }
+  .icon { width: 52px; height: 52px; border-radius: 14px; border: 0; background: #2b4036; color: inherit; cursor: pointer; }
+  .icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .hold .mk-fill { background: #b3261e; color: #fff; }
+  .field { font: inherit; width: 100%; min-height: 48px; border-radius: 12px; border: 2px solid var(--line); background: #101a16; color: inherit; padding: 0 14px; }
+  .field[aria-invalid="true"] { border-color: #ff8a80; }
+  .count { font: 700 78px/1 "Avenir Next Condensed", "Bahnschrift", "Arial Narrow", sans-serif; }
+  .mk-dialog { width: min(440px, calc(100vw - 40px)); padding: 28px; }
+  .mk-dialog > div, .mk-sheet > .in { display: grid; gap: 16px; }
+  .mk-sheet > .in { padding: 4px 26px 32px; }
+  .mk-toast { background: var(--chalk); color: #0f1a15; }
+  .mk-tip { background: var(--chalk); color: #0f1a15; }
+  .bone { background: #33493f; border-radius: 9px; height: 18px; }
+  .loader { width: 100%; }
+  footer { padding: 90px var(--gut) 60px; display: grid; gap: 18px; }
+
+  @media (max-width: 900px) {
+    .tile, .tile.wide { grid-column: 1 / -1; min-height: 210px; }
+    .stack article { grid-template-columns: 1fr; min-height: 56svh; }
+    .climb .mk-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; padding-top: 84px; }
+    .climb canvas { height: 52svh; }
+    .hero svg { width: 84vw; right: -30vw; top: 5vh; }
+    header.top nav a:first-child { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="mk-bar" data-mk-scroll="page"></div>
+<header class="top" data-mk-header>
+  <strong>Motion Kit</strong>
+  <nav aria-label="Sections"><a href="#scroll">Scroll</a><a href="#ui">Interface</a></nav>
+</header>
+
+<main>
+<section class="hero">
+  <svg viewBox="0 0 600 600" aria-hidden="true">
+    <g fill="none" stroke-width="22" stroke-linecap="round">
+      <path d="M60 560C90 420 260 470 250 330S420 220 380 90" stroke="#35483f"/>
+    </g>
+    <circle cx="250" cy="330" r="62" fill="#ff6b3d"/><circle cx="380" cy="90" r="44" fill="#ffc93c"/><circle cx="120" cy="470" r="50" fill="#8ecbff"/><circle cx="470" cy="300" r="34" fill="#7fe0a3"/>
+  </svg>
+  <h1 data-mk-split>Motion that <em style="font-style:normal;color:var(--sun)">holds</em> your weight</h1>
+  <p data-mk-reveal style="--mk-delay:260ms">Every scroll and interface animation in the kit is running on this page. One script, one stylesheet, no dependencies.</p>
+  <div class="row" data-mk-reveal style="--mk-delay:340ms">
+    <a class="btn mk-press" href="#scroll">See the scroll set</a>
+    <a class="btn quiet mk-press" href="#ui">Press things</a>
+  </div>
+</section>
+
+<section id="scroll">
+  <p class="manifesto" data-mk-scrub>Scrolling is the one gesture everybody already knows. So the page should answer it directly: move with the finger, stop when it stops, and never take the wheel away.</p>
+  <p style="margin-top:28px"><code>data-mk-scrub</code></p>
+</section>
+
+<section class="climb mk-runway" data-mk-scroll="pin" data-mk-smooth data-mk-tone="moss" aria-label="Pinned stage example">
+  <div class="mk-stage">
+    <div class="words">
+      <div data-mk-step><h2>Pin one screen</h2><p class="soft">The stage stays still and the scroll becomes a timeline.</p></div>
+      <div data-mk-step><h2>Scrub every frame</h2><p class="soft">The canvas draws whatever frame the scroll asks for, forwards or backwards.</p></div>
+      <div data-mk-step><h2>Swap the words</h2><p class="soft">Each step takes its turn, so there is only ever one thing to read.</p></div>
+      <div data-mk-step><h2>Then let go</h2><p class="soft">The page carries on at its normal speed.</p></div>
+    </div>
+    <canvas id="wall" role="img" aria-label="A route of coloured holds being climbed as you scroll"></canvas>
+  </div>
+</section>
+
+<section class="rail-sec" data-mk-horizontal data-mk-tone="night" aria-label="Horizontal section example">
+  <div class="mk-h-stage"><div class="mk-h-track">
+    <div class="slab lead"><h2>Sideways, on purpose</h2><p class="soft">A mouse wheel moves this row across. On a phone it is an ordinary swipe.</p><p><code>data-mk-horizontal</code></p></div>
+    <div class="slab" style="background:var(--sun)"><h3>Keyboard works</h3><p>Tab to a card that is off screen and the page brings it to you.</p><a href="#ui">Skip to the interface set</a></div>
+    <div class="slab" style="background:var(--sky)"><h3>No hijacking</h3><p>The scrollbar, the space bar and the back button behave as they always do.</p></div>
+    <div class="slab" style="background:var(--leaf)"><h3>Measured, not guessed</h3><p>The section works out its own height from the cards you put inside.</p></div>
+    <div class="slab" style="background:var(--rope)"><h3>Calm by request</h3><p>With reduced motion on, it becomes a plain row.</p><a href="#ui">Next set</a></div>
+  </div></div>
+</section>
+
+<section data-mk-tone="plum">
+  <h2 data-mk-split>Cards that settle on each other</h2>
+  <div class="stack" data-mk-stack>
+    <div><article style="background:var(--sky)"><h2>Cover</h2><p>Each card sticks near the top while the next one slides over it.</p></article></div>
+    <div><article style="background:var(--sun)"><h2>Recede</h2><p>The covered card shrinks by six percent, which is enough to read as depth.</p></article></div>
+    <div><article style="background:var(--leaf)"><h2>Rest</h2><p>The last one simply stops, and the page moves on.</p></article></div>
+  </div>
+</section>
+
+<section class="band" aria-hidden="true">
+  <div class="mk-drift" data-mk-scroll><div>Forwards with the scroll, forwards with the scroll</div></div>
+  <div class="mk-drift" data-mk-scroll><div>Backwards with the scroll, backwards with the scroll</div></div>
+</section>
+
+<section data-mk-tone="night">
+  <h2 data-mk-reveal="clip">Depth, and a window that opens</h2>
+  <div class="mk-zoom" data-mk-scroll="enter" style="margin-top:56px"><div><div class="mk-parallax wall" data-mk-scroll><div></div></div></div></div>
+  <svg class="mk-draw" data-mk-scroll="enter" viewBox="0 0 1000 170" style="width:100%;margin-top:70px" aria-hidden="true"><path pathLength="1" d="M10 140C180 20 260 160 420 90S640 10 740 80 900 150 990 30" fill="none" stroke="var(--rope)" stroke-width="12" stroke-linecap="round"/></svg>
+</section>
+
+<section id="ui" data-mk-tone="night">
+  <h2 data-mk-split>Now press things</h2>
+  <p class="soft" data-mk-reveal style="margin-top:18px">Press twice, quickly. Nothing restarts, and nothing makes you wait.</p>
+  <div class="bench" data-mk-stagger="50">
+    <div class="tile hot" data-mk-reveal><div class="say"><h3>A button that tells the truth</h3><p class="soft">It shows the real outcome, and never changes width.</p></div><div style="display:flex;gap:10px"><button class="btn mk-press" id="save" style="background:#201800;color:var(--sun)">Save changes</button><button class="btn mk-press" id="fail" style="background:#6b2300;color:#fff">Make it fail</button></div></div>
+    <div class="tile" data-mk-reveal><div class="say"><h3>Hold to confirm</h3><p class="soft">For things you cannot take back.</p></div><button class="btn quiet mk-press mk-hold hold" data-mk-hold="1000" id="hold">Hold to delete<span class="mk-fill" aria-hidden="true">Hold to delete</span></button></div>
+    <div class="tile" data-mk-reveal><div class="say"><h3>Menu from its button</h3><p class="soft">Arrow keys, Escape and clicks outside all work.</p></div>
+      <div data-mk-menu><button class="btn quiet mk-press" id="menu">Options</button><div class="mk-menu" role="menu"><button role="menuitem">Rename</button><button role="menuitem">Duplicate</button><button role="menuitem">Move to archive</button></div></div></div>
+    <div class="tile" data-mk-reveal><div class="say"><h3>Dialog and sheet</h3><p class="soft">Drag the sheet down, or catch it halfway.</p></div><div style="display:flex;gap:10px"><button class="btn quiet mk-press" data-mk-open="#dlg">Dialog</button><button class="btn quiet mk-press" data-mk-open="#sheet">Sheet</button></div></div>
+    <div class="tile" data-mk-reveal><div class="say"><h3>Toasts</h3><p class="soft">Swipe one away. Hovering stops the clock.</p></div><button class="btn mk-press" id="toast">Archive message</button></div>
+    <div class="tile" data-mk-reveal><div class="say"><h3>Tooltip and icon swap</h3><p class="soft">The first tip waits. The next one does not.</p></div><div style="display:flex;gap:10px">
+      <button class="icon mk-press" data-mk-tip="Copy link" id="copy" aria-label="Copy link"><span class="mk-swap"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+      <button class="icon mk-press" data-mk-tip="Download" aria-label="Download"><svg viewBox="0 0 24 24"><path d="M12 4v11m-5-5l5 5 5-5M5 20h14"/></svg></button></div></div>
+    <div class="tile wide" data-mk-reveal><div class="say"><h3>Tabs</h3></div><div data-mk-tabs><div class="mk-tabs" role="tablist" aria-label="Period"><span class="mk-pill"></span><button role="tab" aria-selected="true" aria-controls="t1" id="tt1">Day</button><button role="tab" aria-selected="false" aria-controls="t2" id="tt2">This week</button><button role="tab" aria-selected="false" aria-controls="t3" id="tt3">Month</button></div>
+      <div style="padding-top:16px"><p id="t1" role="tabpanel" aria-labelledby="tt1">Four climbs today.</p><p id="t2" role="tabpanel" aria-labelledby="tt2" hidden>Nineteen climbs this week.</p><p id="t3" role="tabpanel" aria-labelledby="tt3" hidden>Sixty-one climbs this month.</p></div></div></div>
+    <div class="tile wide" data-mk-reveal><div class="say"><h3>Accordion</h3></div><div class="acc" data-mk-accordion>
+      <button aria-expanded="false">Does it need a build step?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="mk-acc-panel"><div><p class="soft">No. Link two files and add attributes.</p></div></div>
+      <button aria-expanded="false">Does it work with GSAP?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="mk-acc-panel"><div><p class="soft">Yes. Give each element to one of them, never both.</p></div></div></div></div>
+    <div class="tile" data-mk-reveal><ul class="list" id="list"><li>Chalk <button aria-label="Remove chalk">Remove</button></li><li>Shoes <button aria-label="Remove shoes">Remove</button></li><li>Rope <button aria-label="Remove rope">Remove</button></li></ul><button class="btn quiet mk-press" id="shuffle">Shuffle</button></div>
+    <div class="tile" data-mk-reveal><div class="say"><h3>Gentle no</h3><label for="mail" class="soft">Email</label><input class="field" id="mail" type="email" autocomplete="off" aria-describedby="err"><p id="err" class="soft" aria-live="polite"></p></div><button class="btn mk-press" id="send">Subscribe</button></div>
+    <div class="tile" data-mk-tilt data-mk-reveal="fade"><div><span class="count" data-mk-count="1284">1,284</span><p class="soft">Counts once, then stays put. The tile leans toward a mouse.</p></div>
+      <div class="mk-skeleton loader" id="load" data-loading><div style="display:grid;gap:8px"><div class="bone" style="width:80%"></div><div class="bone" style="width:55%"></div></div><p>Loaded, with nothing moving around it.</p></div></div>
+  </div>
+</section>
+</main>
+
+<footer><h2>Take what you need</h2><p class="soft">Markup for each recipe is in <code>README.md</code>, next to this file.</p></footer>
+
+<dialog class="mk-dialog" id="dlg" aria-labelledby="dlgt"><div><h3 id="dlgt">Rename the route</h3><p class="soft">It grows from ninety-six percent, because nothing real appears out of nothing.</p><button class="btn mk-press" data-mk-close>Looks right</button></div></dialog>
+<dialog class="mk-sheet" id="sheet" aria-labelledby="shtt"><div class="mk-handle"></div><div class="in"><h3 id="shtt">Pull me down</h3><p class="soft">A quick flick closes it. A slow small pull lets it spring back.</p><button class="btn mk-press" data-mk-close>Close</button></div></dialog>
+
+<script>
+addEventListener('DOMContentLoaded', () => {
+  const $ = (s) => document.querySelector(s), kit = window.MotionKit;
+  const wait = (ms, bad) => new Promise((ok, no) => setTimeout(bad ? no : ok, ms));
+  $('#save').onclick = (e) => kit.busy(e.currentTarget, wait(900), { done: 'Saved' });
+  $('#fail').onclick = (e) => kit.busy(e.currentTarget, wait(700, true), { error: 'Could not save' }).catch(() => {});
+  $('#hold').addEventListener('mk:hold', () => kit.toast('Deleted', { action: 'Undo' }));
+  $('#toast').onclick = () => kit.toast('Message archived', { action: 'Undo' });
+  $('#copy').onclick = (e) => { const s = e.currentTarget.querySelector('.mk-swap'); s.dataset.on = ''; clearTimeout(s.t); s.t = setTimeout(() => delete s.dataset.on, 1500); };
+  $('#list').onclick = (e) => { const b = e.target.closest('button'); if (b) kit.remove(b.closest('li')); };
+  $('#shuffle').onclick = () => kit.flip($('#list'), () => $('#list').append($('#list').firstElementChild));
+  $('#send').onclick = () => { const f = $('#mail'), bad = !f.value.includes('@'); f.setAttribute('aria-invalid', bad); $('#err').textContent = bad ? 'Add an email address, like ana@example.com.' : 'Thank you.'; if (bad) { kit.shake(f); f.focus(); } };
+  kit.onProgress($('#load'), (p) => { if (p > .12) setTimeout(() => $('#load').removeAttribute('data-loading'), 700); });
+
+  /* The pinned picture is drawn, so there are no frames to download. */
+  const holds = [[.18, .93, 26, '#8ecbff'], [.46, .84, 20, '#ffc93c'], [.27, .7, 30, '#ff6b3d'], [.6, .6, 24, '#7fe0a3'], [.4, .45, 34, '#ffc93c'], [.72, .36, 22, '#8ecbff'], [.52, .22, 28, '#ff6b3d'], [.78, .1, 40, '#7fe0a3']];
+  kit.sequence($('#wall'), { frames: 240, draw(ctx, i, w, h) {
+    const t = i / 239 * (holds.length - 1), k = Math.min(holds.length - 2, Math.floor(t)), f = t - k, s = Math.min(w, h) / 560;
+    const at = (n) => [holds[n][0] * w, holds[n][1] * h];
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#eef3ea'; ctx.lineWidth = 7 * s; ctx.beginPath(); ctx.moveTo(...at(0));
+    for (let n = 1; n <= k; n++) ctx.lineTo(...at(n));
+    const a = at(k), b = at(k + 1), e = f * f * (3 - 2 * f), x = a[0] + (b[0] - a[0]) * e, y = a[1] + (b[1] - a[1]) * e;
+    ctx.lineTo(x, y); ctx.stroke();
+    holds.forEach((d, n) => { const on = t >= n - .02; ctx.fillStyle = on ? d[3] : '#35564b'; ctx.beginPath(); ctx.arc(d[0] * w, d[1] * h, d[2] * s * (on ? 1.35 : 1), 0, 7); ctx.fill(); });
+    ctx.fillStyle = '#eef3ea'; ctx.beginPath(); ctx.arc(x, y, 15 * s, 0, 7); ctx.fill();
+  } });
+});
+</script>
+</body>
+</html>
