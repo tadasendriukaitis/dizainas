@@ -59,6 +59,15 @@
 .mk-on [data-mk-step] { transition: opacity 300ms var(--mk-out), transform 300ms var(--mk-out); }
 .mk-on [data-mk-step]:not(.is-active) { opacity: 0; transform: translateY(16px); visibility: hidden; transition: opacity 180ms ease, transform 180ms ease, visibility 0s 180ms; }
 
+/* Steps share one place. The class goes on their parent. */
+.mk-steps { display: grid; }
+.mk-steps > [data-mk-step] { grid-area: 1 / 1; }
+/* No script, or a blocked one: an ordinary page, one step after another. */
+html:not(.mk-on) .mk-runway { height: auto; }
+html:not(.mk-on) .mk-stage { position: static; height: auto; min-height: 0; overflow: visible; }
+html:not(.mk-on) .mk-steps { gap: 48px; }
+html:not(.mk-on) .mk-steps > [data-mk-step] { grid-area: auto; }
+
 /* Horizontal section: pinned with a mouse, an ordinary swipe rail on touch. */
 .mk-h-stage { overflow-x: auto; scroll-padding-inline: var(--mk-gutter, 20px); scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
 .mk-h-track { display: flex; width: max-content; }
@@ -70,7 +79,7 @@
 [data-mk-stack] > * > * { transform: scale(calc(1 - var(--cover, 0) * .06)); transform-origin: 50% 0; }
 
 /* Header that leaves on the way down and returns on the way up */
-[data-mk-header] { transition: transform 260ms var(--mk-out); }
+[data-mk-header] { position: sticky; top: 0; z-index: 50; transition: transform 260ms var(--mk-out); }
 [data-mk-header].is-away { transform: translateY(-101%); }
 
 /* Snap rail */
@@ -119,6 +128,11 @@ html:has(.mk-dialog[open], .mk-sheet[open]) { overflow: hidden; scrollbar-gutter
 .mk-sheet { position: fixed; inset: auto 0 0; width: min(100%, 560px); max-width: none; max-height: 86dvh; margin: 0 auto; border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom); overscroll-behavior: contain; transform: translate3d(0, 100%, 0); transition: transform 300ms var(--mk-drawer), display 300ms allow-discrete, overlay 300ms allow-discrete; }
 .mk-sheet[open] { transform: translate3d(0, var(--drag, 0px), 0); transition-duration: var(--mk-sheet); }
 .mk-sheet.is-dragging { transition: none; }
+/* The last child scrolls. The handle, and anything between them, always stays in reach. */
+.mk-sheet[open] { display: flex; flex-direction: column; overflow: hidden; }
+.mk-sheet > * { flex: none; }
+.mk-sheet > :last-child { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.mk-dialog:focus, .mk-sheet:focus { outline: none; }
 .mk-handle { touch-action: none; cursor: grab; padding: 12px 0; display: grid; place-items: center; }
 .mk-handle::before { content: ""; width: 40px; height: 5px; border-radius: 9px; background: currentColor; opacity: .35; }
 
@@ -183,4 +197,5 @@ html:has(.mk-dialog[open], .mk-sheet[open]) { overflow: hidden; scrollbar-gutter
   .mk-on [data-mk-reveal], .mk-on [data-mk-split] .mk-w > span, .mk-on [data-mk-step] { opacity: 1 !important; transform: none !important; clip-path: none !important; visibility: visible !important; }
   .mk-runway, [data-mk-horizontal] { height: auto !important; }
   .mk-stage { position: static; height: auto; }
+  .mk-steps > [data-mk-step] { grid-area: auto; }
 }

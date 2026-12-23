@@ -287,7 +287,12 @@
   function ui(scope) {
     each(scope, '[data-mk-open]', (b) => on(b, 'click', () => {
       const d = document.querySelector(b.dataset.mkOpen);
-      if (d && !d.open) { d.style.removeProperty('--drag'); d.showModal(); }
+      if (!d || d.open) return;
+      d.style.removeProperty('--drag');
+      d.showModal();
+      /* The browser focuses the first button. In a long sheet that can be at the very end, so start at the top instead. */
+      const box = d.matches('.mk-sheet') ? d.lastElementChild : d;
+      if (box && box.scrollTop > 0 && !d.querySelector('[autofocus]')) { d.tabIndex = -1; d.focus({ preventScroll: true }); box.scrollTop = 0; }
     }));
     each(scope, '.mk-dialog, .mk-sheet', (d) => {
       on(d, 'click', (e) => {

@@ -182,6 +182,40 @@ test('sheet: small pull springs back, long pull closes, can be caught while open
   assert.deepEqual(page.errors, []);
 });
 
+test('sheet: long content opens at the top, handle in reach, scrolls inside', async () => {
+  const page = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await page.evaluate(() => {
+    const p = document.querySelector('#sheet .in p');
+    for (let i = 0; i < 60; i++) p.before(Object.assign(document.createElement('p'), { textContent: 'Row ' + i }));
+  });
+  await page.locator('[data-mk-open="#sheet"]').click();
+  await page.waitForTimeout(700);
+  const at = await page.evaluate(() => {
+    const box = document.querySelector('#sheet .in');
+    return { top: box.scrollTop, sheet: document.querySelector('#sheet').scrollTop, handle: document.querySelector('.mk-handle').getBoundingClientRect().top, room: box.scrollHeight - box.clientHeight, focus: document.querySelector('#sheet').contains(document.activeElement) };
+  });
+  assert.equal(at.top, 0);
+  assert.equal(at.sheet, 0);
+  assert.ok(at.handle > 0 && at.handle < 400, 'handle at ' + at.handle);
+  assert.ok(at.room > 500, 'content scrolls inside');
+  assert.ok(at.focus, 'focus stays in the sheet');
+  await page.evaluate(() => { const b = document.querySelector('#sheet .in'); b.scrollTop = b.scrollHeight; });
+  assert.ok((await page.locator('#sheet [data-mk-close]').boundingBox()).y < 844, 'close button can be reached');
+  assert.deepEqual(page.errors, []);
+});
+
+test('README markup alone: steps share one place, header sticks', async () => {
+  const page = await open();
+  const got = await page.evaluate(() => {
+    MotionKit.destroy();
+    document.body.innerHTML = '<header data-mk-header>H</header><section class="mk-runway" data-mk-scroll="pin"><div class="mk-stage"><div class="mk-steps"><div data-mk-step>First</div><div data-mk-step>Second</div><div data-mk-step>Third</div></div></div></section>';
+    MotionKit.init();
+    return { tops: [...document.querySelectorAll('[data-mk-step]')].map((s) => s.offsetTop), pos: getComputedStyle(document.querySelector('header')).position };
+  });
+  assert.equal(new Set(got.tops).size, 1, 'tops ' + got.tops);
+  assert.equal(got.pos, 'sticky');
+});
+
 test('phone: no sideways page scroll, horizontal section is a swipe rail', async () => {
   const page = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   assert.equal(await page.evaluate(() => document.querySelector('.rail-sec').classList.contains('is-pinned')), false);
@@ -206,6 +240,11 @@ test('without the script the whole page is readable', async () => {
   const shot = await page.locator('h1').boundingBox();
   assert.ok(shot.height > 50);
   assert.equal(await page.locator('html.mk-on').count(), 0);
+  const steps = await page.locator('[data-mk-step]').all();
+  const boxes = await Promise.all(steps.map((s) => s.boundingBox()));
+  boxes.slice(1).forEach((b, i) => assert.ok(b.y >= boxes[i].y + boxes[i].height, `step ${i + 1} is below step ${i}`));
+  const runway = await page.locator('.mk-runway').boundingBox();
+  assert.ok(runway.height < 1700, 'no empty runway: ' + runway.height);
 });
 
 test('destroy stops everything, init starts it again', async () => {

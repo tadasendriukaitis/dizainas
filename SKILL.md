@@ -14,6 +14,7 @@ over a megabyte of text, and several of them each want to pick the visual direct
 
 When a bundled guide says "invoke /some-skill" or "load the X skill", open the matching file here instead.
 When a guide greets the user, sets a persona, or tells you to roll dice for a style, skip that part.
+Impeccable's text writes its commands as `.claude/skills/impeccable/...`: here that means `<skill>/crew/impeccable/...`.
 
 ## Who wins when guides disagree
 
@@ -22,6 +23,16 @@ When a guide greets the user, sets a persona, or tells you to roll dice for a st
 3. `crew/impeccable/reference/craft-floor.md`: the quality floor.
 4. The one direction lead picked in stage 2.
 5. Everything else advises. Take the technique, not the attitude.
+
+Known conflicts, already settled:
+
+- **Images:** a lead may demand generated or stock pictures. If the brief says no photos, or there is no real source,
+  drawn SVG, canvas and type are right. Never a placeholder.
+- **Kickers above headings, `transition: all`:** no, whatever a lead shows.
+- **Blur:** fine as a still material, not as an entrance for text.
+- **Scroll listeners, `--p` on a parent:** guides flag these because they are usually done badly. Motion Kit does one shared,
+  frame-batched pass, so do not "correct" it. Do not add a second listener of your own.
+- **Keyboard:** no animation for things repeated from the keyboard, such as menus or a command palette. A sheet or dialog may still slide.
 
 ## Stage 1: read the job
 
@@ -33,17 +44,25 @@ Say in one line: surface, audience, mode, stack, and whether you refine (keep th
 
 ## Stage 2: direction
 
-Read `crew/impeccable/SKILL.md` and run its setup (its base directory is `<skill>/crew/impeccable`). Then pick **one** lead:
+**How much Impeccable.** Its full process (interview, PRODUCT.md, a rolled visual world, reviewer agents, DESIGN.md) is for a
+real product that will be developed for months, or when the user asks for it. For one page, one screen or a trial, read only
+`crew/impeccable/reference/craft-floor.md` and the matching `mode-*.md`, and write the direction yourself in a few lines. If its
+script answers `PRODUCT_INIT_REQUIRED` on such a job, carry on without it. For the full process read `crew/impeccable/SKILL.md`;
+then Impeccable owns the world, and the lead below only advises.
+
+Pick **one** lead. The whole page decides: one pinned scene does not make a landing page cinematic.
 
 | Job | Lead |
 |---|---|
 | Landing or marketing page, no style named | `crew/taste/SKILL.md` |
 | "Premium", "expensive", agency feel | `crew/soft/SKILL.md` (its archetypes are options, not dice) |
-| Cinematic, 3D world, scrollytelling, film look | `crew/cinematic-ui/SKILL.md` |
+| The whole page is a film: camera, 3D world, scenes from start to end | `crew/cinematic-ui/SKILL.md` |
 | Hero or page from a proven reference with real media | `crew/motionsites/SKILL.md` (examples and media need the extras, see below) |
 | App, dashboard, PWA, tool | impeccable itself, `reference/mode-operate.md` |
 
-Ask UI UX Pro Max for data on every new surface (palettes, font pairs, product rules, UX guidelines). It has no dependencies:
+Ask UI UX Pro Max for data on a new surface (palettes, font pairs, product rules, UX guidelines). Treat answers as raw
+material: it matches keywords, so it can offer a cliché or a wrong font. Drop what does not fit the place. If a search finds
+nothing, use broader words. If `my-rules.md` names a Python, use that instead of `python3`:
 
 ```bash
 python3 <skill>/crew/ui-ux-pro-max/scripts/search.py "<product> <industry> <mood>" --design-system -p "<Project>"
@@ -54,7 +73,7 @@ Before code, write down: palette, type, layout idea, one signature moment, and t
 
 ## Stage 3: build
 
-- Read `craft-floor.md` right before the first UI edit.
+- Read `crew/impeccable/reference/craft-floor.md` right before the first UI edit, if you have not yet.
 - Stack patterns: `search.py "<topic>" --stack react|nextjs|html-tailwind|swiftui|...`.
 - `crew/magic-ui/SKILL.md` only in React or Next with Tailwind and shadcn.
 - Component choice: `motion/emil/pick-ui-library/SKILL.md`. Do not hand-roll a combobox or date picker.
@@ -119,6 +138,8 @@ from the keyboard, do not animate it.
 - No decorative pulsing dots. No endless marquee unless the content is live.
 
 ## Stage 5: check, on the rendered result
+
+Always 1, 3 and 7. The others as the size and risk of the job ask. Name the ones you skipped.
 
 1. Screenshots at 390 px and desktop, looked at, not just taken.
 2. Worst-case content: `motion/emil/break-ui/SKILL.md`. Layout jumps: `motion/emil/fix-layout-shift/SKILL.md`.

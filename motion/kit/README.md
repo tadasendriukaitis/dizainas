@@ -34,7 +34,7 @@ Colours and speeds are variables: `--mk-surface`, `--mk-ink`, `--mk-accent`, `--
 | Text lights up while reading | `<p data-mk-scrub>` |
 | Count up once | `<span data-mk-count="1284">1,284</span>` |
 | Reading progress | `<div class="mk-bar" data-mk-scroll="page">` |
-| Header leaves and returns | `<header data-mk-header>` |
+| Header leaves and returns | `<header data-mk-header>`, sticky unless you set `position: fixed` |
 | Section colour | `<section data-mk-tone="moss">` sets `html[data-mk-tone]`, style it in CSS |
 | Parallax | `<div class="mk-parallax" data-mk-scroll><img></div>`, strength `--mk-depth` |
 | Window that opens | `<div class="mk-zoom" data-mk-scroll="enter"><div>...</div></div>` |
@@ -47,13 +47,18 @@ Modes: `through` (whole pass, default), `enter`, `pin`, `page`. Add `data-mk-smo
 Move a **child**, never the measured element, and do not put a second `data-mk-scroll` on that child: it would get its own `--p`.
 In JavaScript: `MotionKit.onProgress(el, (p) => { ... })`.
 
+**Reduced motion:** the kit's own effects stop by themselves. Yours, written with `--p`, do not. Put them inside
+`@media (prefers-reduced-motion: no-preference)`, or switch between still states with `data-mk-at`.
+
 **Pinned stage**
 
 ```html
 <section class="mk-runway" data-mk-scroll="pin" data-mk-smooth style="--mk-screens: 4">
   <div class="mk-stage">
-    <div data-mk-step>First</div>
-    <div data-mk-step>Second</div>
+    <div class="mk-steps">
+      <div data-mk-step>First</div>
+      <div data-mk-step>Second</div>
+    </div>
     <canvas id="film"></canvas>
   </div>
 </section>
@@ -63,6 +68,9 @@ In JavaScript: `MotionKit.onProgress(el, (p) => { ... })`.
 MotionKit.sequence(film, { frames: 120, src: (i) => `/frames/${String(i).padStart(3, '0')}.webp` });
 MotionKit.sequence(film, { frames: 240, draw(ctx, i, w, h) { /* or draw it */ } });
 ```
+
+`mk-steps` puts the steps in one place. The runway carries the current step number in `data-mk-at` (from 0), so CSS can follow it:
+`.runway[data-mk-at="1"] .dial { ... }`. Without the script the runway collapses and the steps read one after another.
 
 Keep a sequence near 60 to 120 WebP frames, at most 1600 px wide. No parent of `.mk-stage` may have `overflow: hidden`, use `clip`.
 
@@ -85,8 +93,8 @@ Keep a sequence near 60 to 120 WebP frames, at most 1600 px wide. No parent of `
 | Hold to confirm | `<button class="mk-hold" data-mk-hold="1000">Delete<span class="mk-fill" aria-hidden="true">Delete</span></button>`, listen for `mk:hold` |
 | Icon swap | `<span class="mk-swap"><svg/><svg/></span>`, toggle `data-on` |
 | Menu | `<div data-mk-menu><button>Options</button><div class="mk-menu" role="menu"><button role="menuitem">...` |
-| Dialog | `<button data-mk-open="#d">`, `<dialog class="mk-dialog" id="d">`, `data-mk-close` inside |
-| Sheet you can drag | the same with `class="mk-sheet"` and `<div class="mk-handle">` first |
+| Dialog | `<button data-mk-open="#d">`, `<dialog class="mk-dialog" id="d" aria-labelledby="title">`, `data-mk-close` inside |
+| Sheet you can drag | the same with `class="mk-sheet"`: `<div class="mk-handle">` first, a fixed top row if you want one, and **all long content in the last child**, which is the part that scrolls |
 | Toast | `MotionKit.toast('Archived', { action: 'Undo', onAction: fn })` |
 | Tooltip | `data-mk-tip="Copy link"`. The button still needs its own `aria-label` |
 | Tabs | `<div data-mk-tabs><div class="mk-tabs" role="tablist"><span class="mk-pill"></span><button role="tab" aria-selected="true" aria-controls="a">` |
@@ -101,5 +109,5 @@ Keep a sequence near 60 to 120 WebP frames, at most 1600 px wide. No parent of `
 ## What the tests cover
 
 `tests/kit.test.mjs` runs the demo in Chromium: pinning, travel, stacking, keyboard use, interrupted sheets, toasts, phone width,
-reduced motion, a page without JavaScript, stop and restart. Safari and Firefox are not covered by the tests. Entry animation of
+long sheets, reduced motion, a page without JavaScript, stop and restart. Safari and Firefox are not covered by the tests. Entry animation of
 dialogs uses `@starting-style`: an older browser simply shows them without it.

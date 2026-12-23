@@ -52,8 +52,7 @@
 
   .climb { padding: 0; --mk-screens: 4; }
   .climb .mk-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 4vw; padding: 72px var(--gut) 24px; }
-  .climb .words { display: grid; }
-  .climb .words > * { grid-area: 1 / 1; display: grid; gap: 16px; }
+  .climb .words > * { display: grid; gap: 16px; align-content: start; }
   .climb canvas { width: 100%; height: 78svh; display: block; }
 
   .rail-sec { padding: 0; --mk-gutter: var(--gut); }
@@ -150,7 +149,7 @@
 
 <section class="climb mk-runway" data-mk-scroll="pin" data-mk-smooth data-mk-tone="moss" aria-label="Pinned stage example">
   <div class="mk-stage">
-    <div class="words">
+    <div class="words mk-steps">
       <div data-mk-step><h2>Pin one screen</h2><p class="soft">The stage stays still and the scroll becomes a timeline.</p></div>
       <div data-mk-step><h2>Scrub every frame</h2><p class="soft">The canvas draws whatever frame the scroll asks for, forwards or backwards.</p></div>
       <div data-mk-step><h2>Swap the words</h2><p class="soft">Each step takes its turn, so there is only ever one thing to read.</p></div>
