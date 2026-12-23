@@ -13,7 +13,7 @@ Vienas Claude Code dizaino skillas vietoj daugybės atskirų. Jis pats nusprend�
 ## Įdiegimas
 
 ```bash
-git clone https://github.com/TadukasSigmaTren/dizainas ~/.claude/skills/dizainas
+git clone https://github.com/tadasendriukaitis/dizainas ~/.claude/skills/dizainas
 ```
 
 Papildomos bibliotekos (MotionSites pavyzdžiai ir transitions.dev). Jų autoriai leidžia jas naudoti, bet ne platinti, todėl jos parsisiunčiamos tiesiai iš jų:
