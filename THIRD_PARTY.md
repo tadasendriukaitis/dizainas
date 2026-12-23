@@ -19,7 +19,7 @@ This skill stands on other people's work. Each bundled guide keeps its licence, 
 | `motion/threejs` | [CloudAI-X/threejs-skills](https://github.com/CloudAI-X/threejs-skills) | CloudAI-X | MIT | 2c55717 |
 | `motion/ui-wiki` | [raphaelsalaja/userinterface-wiki](https://github.com/raphaelsalaja/userinterface-wiki) | Raphael Salaja | MIT | 256a954 |
 
-The guides are unedited. Some files were left out: test suites, one unused icon source file, repository READMEs, and skills
+The guides are unedited. Some files were left out: test suites, one large icon source file that only the data validator reads, repository READMEs, and skills
 from the same authors that are not about design.
 
 ## Not included, on purpose
